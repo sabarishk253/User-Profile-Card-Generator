@@ -1,0 +1,129 @@
+# Profile Card Studio
+
+A full-stack **User Profile Card Generator**. Fill in a form (name, role, bio, image URL, theme), the backend validates the data with a POST request, and the formatted profile card is returned and shown in an interactive dashboard.
+
+## Features
+
+- Form with live preview that updates as you type
+- POST request to the backend, which validates input and returns the card data
+- Field-level error messages (name, bio, image URL)
+- Four card themes: Lagoon, Dusk, Citrus, Slate
+- 3D tilt effect when you hover over a card
+- Initials avatar when the image URL is empty or broken
+- Dashboard stats: total cards, most used theme, average bio length
+- Gallery of saved cards with search and delete
+- Cards are saved to `data.json`, so they persist after a restart
+- Responsive layout (works on mobile)
+
+## Tech stack
+
+- **Frontend:** HTML, CSS, vanilla JavaScript
+- **Backend:** Node.js, Express
+- **Storage:** JSON file (`data.json`, created automatically)
+
+## Project structure
+
+```
+profile-card-generator/
+├── package.json
+├── server.js          # Express server and API
+├── README.md
+└── public/
+    └── index.html     # Dashboard (form, preview, gallery)
+```
+
+## Requirements
+
+- [Node.js](https://nodejs.org) 18 or newer (check with `node -v`)
+
+## How to run
+
+1. Open a terminal in the project folder (the one containing `package.json`).
+2. Install dependencies:
+   ```
+   npm install
+   ```
+3. Start the server:
+   ```
+   npm start
+   ```
+4. Wait for `Profile Card Studio running at http://localhost:3000`, keep the terminal open, and open **http://localhost:3000** in your browser.
+
+To use a different port:
+
+```
+PORT=4000 npm start            # macOS / Linux
+$env:PORT=4000; npm start      # Windows PowerShell
+```
+
+## API reference
+
+| Method | Endpoint            | Description                            |
+| ------ | ------------------- | -------------------------------------- |
+| POST   | `/api/profiles`     | Validate input, create and save a card |
+| GET    | `/api/profiles`     | List all saved cards                   |
+| DELETE | `/api/profiles/:id` | Delete a card                          |
+
+### POST /api/profiles
+
+Request body (JSON):
+
+```json
+{
+  "name": "Priya Raman",
+  "role": "Frontend developer",
+  "bio": "I build useful web apps.",
+  "imageUrl": "https://example.com/photo.jpg",
+  "theme": "dusk"
+}
+```
+
+Success (`201`) returns the card:
+
+```json
+{
+  "id": "mx0b7a2x5pgq",
+  "name": "Priya Raman",
+  "role": "Frontend developer",
+  "bio": "I build useful web apps.",
+  "imageUrl": "https://example.com/photo.jpg",
+  "theme": "dusk",
+  "initials": "PR",
+  "handle": "@priyaraman",
+  "words": 5,
+  "createdAt": "2026-11-28T11:10:42.634Z"
+}
+```
+
+Validation failure (`400`) returns field errors:
+
+```json
+{ "errors": { "name": "Enter a name between 2 and 40 characters." } }
+```
+
+### Validation rules
+
+| Field      | Rule                                           |
+| ---------- | ---------------------------------------------- |
+| `name`     | Required, 2 to 40 characters                   |
+| `role`     | Optional, up to 40 characters                  |
+| `bio`      | Required, 10 to 240 characters                 |
+| `imageUrl` | Optional, must start with http:// or https://  |
+| `theme`    | `lagoon`, `dusk`, `citrus` or `slate`          |
+
+## Troubleshooting
+
+| Problem | Fix |
+| ------- | --- |
+| `Could not read package.json` | Run `npm install` from the folder that contains `package.json`. |
+| "Server not found" or "could not reach the server" | Make sure `npm start` is running, then open `http://localhost:3000`. |
+| `EADDRINUSE` (port in use) | Start on another port, for example `PORT=4000 npm start`. |
+| Cards do not save | Check that the folder is writable; `data.json` is created next to `server.js`. |
+| Fonts look different offline | Fonts load from Google Fonts; the page falls back to the system font without internet. |
+
+## Ideas for extending
+
+- Download a card as a PNG image
+- Replace `data.json` with MongoDB or SQLite
+- Add user accounts so each person sees only their own cards
+- Add an edit option for saved cards
